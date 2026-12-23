@@ -1,5 +1,4 @@
 #include "graph.h"
-#include <queue>
 
 void CreateGraph(Graph &G)
 {
@@ -127,6 +126,33 @@ void PrintDFS(Graph G, adrNode N)
     cout << endl;
 }
 
+struct ElmQueue
+{
+    adrNode node;
+    ElmQueue *next;
+};
+
+void Enqueue(ElmQueue *&head, ElmQueue *&tail, adrNode N)
+{
+    ElmQueue *baru = new ElmQueue;
+    baru->node = N;
+    baru->next = NULL;
+    if (head == NULL)
+        head = baru;
+    else
+        tail->next = baru;
+    tail = baru;
+}
+
+adrNode Dequeue(ElmQueue *&head)
+{
+    ElmQueue *hapus = head;
+    adrNode N = hapus->node;
+    head = hapus->next;
+    delete hapus;
+    return N;
+}
+
 void PrintBFS(Graph G, adrNode N)
 {
     ResetVisited(G);
@@ -136,14 +162,13 @@ void PrintBFS(Graph G, adrNode N)
         return;
     }
 
-    queue<adrNode> Q;
-    Q.push(N);
+    ElmQueue *head = NULL, *tail = NULL;
+    Enqueue(head, tail, N);
     N->visited = 1;
 
-    while (!Q.empty())
+    while (head != NULL)
     {
-        adrNode nodeBantu = Q.front();
-        Q.pop();
+        adrNode nodeBantu = Dequeue(head);
         cout << nodeBantu->info << " ";
 
         adrEdge edgeBantu = nodeBantu->firstEdge;
@@ -152,7 +177,7 @@ void PrintBFS(Graph G, adrNode N)
             if (edgeBantu->Node->visited == 0)
             {
                 edgeBantu->Node->visited = 1;
-                Q.push(edgeBantu->Node);
+                Enqueue(head, tail, edgeBantu->Node);
             }
             edgeBantu = edgeBantu->Next;
         }

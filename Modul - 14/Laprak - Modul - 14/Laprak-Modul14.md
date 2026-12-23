@@ -622,7 +622,7 @@ int main()
 ### Output Unguided 1 :
 
 ##### Output 1
-![Screenshot Output Unguided 1_1](https://github.com/amandaseptianasalsabila-sys/109082500145_Amanda-Septiana-Salsabila_Struktur-Data/blob/main/Modul%20-%2014/Unguided/Unguided%20-%201/Screenshot%202026-12-19%20205314.png?raw=true)
+![Screenshot Output Unguided 1_1]()
 
 Program ini memodelkan graph tidak berarah menggunakan representasi multilist (adjacency list) dengan informasi node bertipe karakter, di mana InsertNode menyisipkan node di akhir list dan FindNode mencari alamat node berdasarkan infonya. Fungsi ConnectNode menerima dua alamat node lalu memanggil TambahEdge dua kali agar hubungan berlaku bolak-balik, sedangkan PrintInfoGraph menampilkan setiap node beserta tetangganya, yang seluruhnya diuji pada program utama melalui pembuatan node A sampai H dan penghubungan sepuluh edge sesuai Gambar 14-14.
 
@@ -839,7 +839,7 @@ int main()
 ### Output Unguided 2 :
 
 ##### Output 1
-![Screenshot Output Unguided 2_1](https://github.com/amandaseptianasalsabila-sys/109082500145_Amanda-Septiana-Salsabila_Struktur-Data/blob/main/Modul%20-%2014/Unguided/Unguided%20-%202/Screenshot%202026-12-19%20205840.png?raw=true)
+![Screenshot Output Unguided 2_1]()
 
 Program ini memodelkan graph tidak berarah menggunakan representasi multilist (adjacency list) dengan informasi node bertipe karakter, di mana InsertNode menyisipkan node di akhir list, FindNode mencari alamat node berdasarkan infonya, dan ConnectNode menghubungkan dua node secara bolak-balik melalui fungsi bantu TambahEdge. Penelusuran dilakukan oleh PrintDFS yang mereset status visited lalu memanggil fungsi DFS secara rekursif untuk mengunjungi node sedalam mungkin sambil menandainya agar tidak dicetak dua kali, yang seluruhnya diuji pada program utama melalui pembuatan node A sampai H, penghubungan sepuluh edge, penampilan adjacency list, dan hasil penelusuran DFS dari node A.
 
@@ -892,7 +892,6 @@ void PrintBFS(Graph G, adrNode N);
 ### b. graph.cpp
 ```C++
 #include "graph.h"
-#include <queue>
 
 void CreateGraph(Graph &G)
 {
@@ -1020,6 +1019,34 @@ void PrintDFS(Graph G, adrNode N)
     cout << endl;
 }
 
+// queue buatan sendiri (linked list) sebagai pengganti library queue
+struct ElmQueue
+{
+    adrNode node;
+    ElmQueue *next;
+};
+
+void Enqueue(ElmQueue *&head, ElmQueue *&tail, adrNode N)
+{
+    ElmQueue *baru = new ElmQueue;
+    baru->node = N;
+    baru->next = NULL;
+    if (head == NULL)
+        head = baru;
+    else
+        tail->next = baru;
+    tail = baru;
+}
+
+adrNode Dequeue(ElmQueue *&head)
+{
+    ElmQueue *hapus = head;
+    adrNode N = hapus->node;
+    head = hapus->next;
+    delete hapus;
+    return N;
+}
+
 void PrintBFS(Graph G, adrNode N)
 {
     ResetVisited(G);
@@ -1029,14 +1056,13 @@ void PrintBFS(Graph G, adrNode N)
         return;
     }
 
-    queue<adrNode> Q;
-    Q.push(N);
+    ElmQueue *head = NULL, *tail = NULL;
+    Enqueue(head, tail, N);
     N->visited = 1;
 
-    while (!Q.empty())
+    while (head != NULL)
     {
-        adrNode nodeBantu = Q.front();
-        Q.pop();
+        adrNode nodeBantu = Dequeue(head);
         cout << nodeBantu->info << " ";
 
         adrEdge edgeBantu = nodeBantu->firstEdge;
@@ -1045,7 +1071,7 @@ void PrintBFS(Graph G, adrNode N)
             if (edgeBantu->Node->visited == 0)
             {
                 edgeBantu->Node->visited = 1;
-                Q.push(edgeBantu->Node);
+                Enqueue(head, tail, edgeBantu->Node);
             }
             edgeBantu = edgeBantu->Next;
         }
@@ -1095,9 +1121,9 @@ int main()
 ### Output Unguided 3 :
 
 ##### Output 1
-![Screenshot Output Unguided 3_1](https://github.com/amandaseptianasalsabila-sys/109082500145_Amanda-Septiana-Salsabila_Struktur-Data/blob/main/Modul%20-%2014/Unguided/Unguided%20-%203/Screenshot%202026-12-19%20210209.png?raw=true)
+![Screenshot Output Unguided 3_1]()
 
-Program ini memodelkan graph tidak berarah menggunakan representasi multilist (adjacency list) dengan informasi node bertipe karakter, di mana InsertNode menyisipkan node di akhir list, FindNode mencari alamat node berdasarkan infonya, dan ConnectNode menghubungkan dua node secara bolak-balik melalui fungsi bantu TambahEdge. Penelusuran dilakukan oleh PrintDFS yang memanggil fungsi DFS secara rekursif untuk mengunjungi node sedalam mungkin, serta PrintBFS yang memakai queue untuk mengunjungi node level demi level, keduanya dengan mereset dan menandai status visited agar tidak ada node yang dicetak dua kali, yang seluruhnya diuji pada program utama melalui pembuatan node A sampai H, penghubungan sepuluh edge, penampilan adjacency list, serta hasil penelusuran DFS dan BFS dari node A.
+Program ini memodelkan graph tidak berarah menggunakan representasi multilist (adjacency list) dengan informasi node bertipe karakter, di mana InsertNode menyisipkan node di akhir list, FindNode mencari alamat node berdasarkan infonya, dan ConnectNode menghubungkan dua node secara bolak-balik melalui fungsi bantu TambahEdge. Penelusuran dilakukan oleh PrintDFS yang memanggil fungsi DFS secara rekursif untuk mengunjungi node sedalam mungkin, serta PrintBFS yang memakai queue buatan sendiri berbasis linked list (Enqueue dan Dequeue) untuk mengunjungi node level demi level, keduanya dengan mereset dan menandai status visited agar tidak ada node yang dicetak dua kali, yang seluruhnya diuji pada program utama melalui pembuatan node A sampai H, penghubungan sepuluh edge, penampilan adjacency list, serta hasil penelusuran DFS dan BFS dari node A.
 
 ## Kesimpulan
 Praktikum modul 14 ini menunjukkan bahwa graph tidak berarah dapat diimplementasikan secara dinamis menggunakan multilist (adjacency list) berbasis pointer, di mana node induk menyimpan informasi node beserta penunjuk ke list edge, dan setiap edge menyimpan alamat node tujuan. Dengan primitif seperti CreateGraph, InsertNode, FindNode, ConnectNode, dan PrintInfoGraph, graph dengan 8 node dan 10 edge berhasil dibangun, dengan ConnectNode membuat dua edge sekaligus agar hubungan berlaku bolak-balik. Penelusuran graph juga berhasil dilakukan dengan penanda visited yang direset sebelum tiap penelusuran. DFS yang dikerjakan secara rekursif menghasilkan urutan A B D H E F C G karena menelusuri node sedalam mungkin, sedangkan BFS yang memakai queue menghasilkan urutan A B C D E F G H karena mengunjungi node level demi level. Dengan demikian, pemilihan struktur data dan metode penelusuran sangat memengaruhi urutan kunjungan node, dan penanda visited terbukti penting untuk mencegah node dikunjungi lebih dari satu kali.
